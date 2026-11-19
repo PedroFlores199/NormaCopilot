@@ -4,7 +4,7 @@ from uuid import uuid4
 import numpy as np
 import pytest
 from app.corpus import Passage
-from app.retrieval import Retriever
+from app.retrieval import Retriever, lexical_terms
 
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_INTEGRATION") != "1", reason="Requires PostgreSQL with pgvector"
@@ -68,4 +68,23 @@ async def test_real_postgres_hybrid_search_isolates_law_and_prioritizes_terms():
     finally:
         async with retriever.pool.connection() as connection:
             await connection.execute("DELETE FROM passages WHERE law=%s", (law,))
+        await retriever.pool.close()
+
+
+@pytest.mark.asyncio
+async def test_lexical_terms_match_the_spanish_index_of_the_content():
+    retriever = Retriever()
+    await retriever.open()
+    content = "Tres años de antigüedad dan derecho a indemnización y a jubilación."
+    try:
+        async with retriever.pool.connection() as connection:
+            for term in lexical_terms("Años de antigüedad, indemnización, jubilación"):
+                row = await (
+                    await connection.execute(
+                        "SELECT to_tsvector('spanish',%s) @@ websearch_to_tsquery('spanish',%s)",
+                        (content, term),
+                    )
+                ).fetchone()
+                assert row[0], term
+    finally:
         await retriever.pool.close()

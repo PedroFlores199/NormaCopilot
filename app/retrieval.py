@@ -10,41 +10,60 @@ from .corpus import Passage
 from .models import Embeddings
 
 
+STOPWORDS = {
+    "que",
+    "los",
+    "las",
+    "del",
+    "una",
+    "por",
+    "para",
+    "con",
+    "como",
+    "puede",
+    "cuanto",
+    "cual",
+    "tiene",
+    "son",
+    "hay",
+    "trabajadores",
+    "trabajador",
+    "estatuto",
+    "reconoce",
+    "cuantos",
+    "cuantas",
+    "segun",
+    "ley",
+    "normativa",
+}
+
+
+def fold(word: str) -> str:
+    """Minúsculas sin tildes ni diéresis; la ñ se conserva («años» ≠ «anos»)."""
+    decomposed = unicodedata.normalize("NFD", word.lower())
+    kept = "".join(c for c in decomposed if c not in "\u0301\u0308")
+    return unicodedata.normalize("NFC", kept)
+
+
+def words(text: str) -> list[str]:
+    return re.findall(r"[^\W_]+", text.lower())
+
+
 def tokens(text: str) -> set[str]:
-    normalized = "".join(
-        c
-        for c in unicodedata.normalize("NFD", text.lower())
-        if unicodedata.category(c) != "Mn"
-    )
-    stop = {
-        "que",
-        "los",
-        "las",
-        "del",
-        "una",
-        "por",
-        "para",
-        "con",
-        "como",
-        "puede",
-        "cuanto",
-        "cual",
-        "tiene",
-        "son",
-        "hay",
-        "trabajadores",
-        "trabajador",
-        "estatuto",
-        "reconoce",
-        "cuantos",
-        "cuantas",
-        "segun",
-        "ley",
-        "normativa",
-    }
-    return {
-        t for t in re.findall(r"[a-z0-9]+", normalized) if len(t) > 2 and t not in stop
-    }
+    """Términos normalizados para comparar pregunta y pasaje en Python."""
+    folded = (fold(w) for w in words(text))
+    return {t for t in folded if len(t) > 2 and t not in STOPWORDS}
+
+
+def lexical_terms(text: str) -> list[str]:
+    """Términos para el texto completo de PostgreSQL, tal como se escribieron.
+
+    El contenido se indexa con to_tsvector('spanish', ...) sobre el texto
+    original, así que la consulta tiene que llegar igual. El lematizador quita
+    él mismo las tildes, pero no la diéresis ni la ñ, y algunos sufijos solo los
+    reconoce con tilde: «jubilación» se reduce a «jubil» y «jubilacion», no.
+    """
+    return sorted({w for w in words(text) if len(w) > 2 and fold(w) not in STOPWORDS})
 
 
 class Retriever:
@@ -108,7 +127,7 @@ class Retriever:
         vector = (await self.embeddings.embed([question]))[0]
         async with self.pool.connection() as connection:
             await register_vector(connection)
-            keywords = " OR ".join(sorted(tokens(question))) or question
+            keywords = " OR ".join(lexical_terms(question)) or question
             condition = " WHERE law=%s" if law else ""
             params = (vector, law) if law else (vector,)
             semantic = await (

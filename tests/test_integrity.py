@@ -4,6 +4,7 @@ import json
 import pytest
 from app.corpus import LAWS, build_snapshot, load_snapshot, parse_law
 from app.guardrails import RejectedQuestion, deadline, protect, verify_claims
+from app.retrieval import lexical_terms, tokens
 
 RAW = b'<response><status><code>200</code></status><data><texto><bloque id="a1" tipo="precepto" titulo="Articulo 1"><version fecha_vigencia="20200101"><p>Este es el texto anterior de un articulo de prueba suficientemente largo.</p></version><version fecha_vigencia="20250101"><p>Este es el texto vigente del articulo de prueba con contenido comprobable.</p></version><version fecha_vigencia="20300101"><p>Este es el texto futuro y no puede seleccionarse como vigente en la fecha de consulta.</p></version></bloque></texto></data></response>'
 
@@ -181,3 +182,15 @@ def test_exact_quote_is_required_even_when_source_exists():
     ]
     good, bad = verify_claims(claims, [source])
     assert len(good) == 1 and len(bad) == 1
+
+
+def test_tokens_fold_accents_but_keep_the_enye():
+    assert tokens("¿Cuántos años de antigüedad?") == {"años", "antiguedad"}
+
+
+def test_lexical_terms_reach_postgres_as_written():
+    assert lexical_terms("¿Cuántos años de antigüedad y jubilación?") == [
+        "antigüedad",
+        "años",
+        "jubilación",
+    ]
