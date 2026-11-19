@@ -59,7 +59,7 @@ flowchart LR
 | `evaluation` | Preguntas, referencias, resultados medidos y condiciones. |
 | `observability` | Despliegue local de Langfuse, derivado del Compose oficial. |
 
-El corpus incluye el Estatuto de los Trabajadores, Prevención de Riesgos Laborales y Ley General de la Seguridad Social: **4.096 pasajes en la captura validada**. Cada fragmento conserva su procedencia y fecha. `WEEKLY_UPDATES=true` programa una actualización los domingos a las 04:00, hora de Madrid; el servicio debe permanecer encendido.
+El corpus incluye el Estatuto de los Trabajadores, Prevención de Riesgos Laborales y Ley General de la Seguridad Social, con sus artículos (también los *bis*) y sus disposiciones adicionales, transitorias, derogatorias y finales: **4.736 pasajes con las versiones vigentes el 15-11-2026**. Cada fragmento conserva su procedencia y fecha, y el título del precepto va aparte, no como pasaje. `PYTHONPATH=. python scripts/snapshot.py --download --as-of 2026-11-15` reconstruye la captura desde la API del BOE. `WEEKLY_UPDATES=true` programa una actualización los domingos a las 04:00, hora de Madrid; el servicio debe permanecer encendido.
 
 ## Resultados medidos
 
