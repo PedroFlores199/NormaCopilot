@@ -57,7 +57,7 @@ def run(base):
     assert all(
         claim["text"] in known[claim["source_id"]]["text"] for claim in answer["claims"]
     )
-    assert {"planificar", "buscar", "redactar", "verificar"} <= {
+    assert {"planificar", "buscar", "seleccionar", "verificar"} <= {
         event.get("step") for event in events
     }
     print(

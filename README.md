@@ -41,11 +41,11 @@ flowchart LR
   Guardas --> Plan[Planificar / herramientas]
   Plan --> Buscar[Búsqueda híbrida / re-ranking]
   PG --> Buscar
-  Buscar --> Redactar[Seleccionar evidencia]
-  Redactar --> Verificar[Contrastar citas literales]
+  Buscar --> Seleccionar[Seleccionar citas]
+  Seleccionar --> Verificar[Contrastar citas literales y completas]
   Verificar --> SSE[Streaming / respuesta y fuentes]
   Plan --> LF[Langfuse / latencia y tokens]
-  Redactar --> LF
+  Seleccionar --> LF
 ```
 
 | Carpeta | Responsabilidad |

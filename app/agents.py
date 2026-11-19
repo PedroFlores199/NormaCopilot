@@ -35,15 +35,15 @@ class Copilot:
             ("planificar", self.plan),
             ("herramientas", self.tools),
             ("buscar", self.retrieve),
-            ("redactar", self.write),
+            ("seleccionar", self.write),
             ("verificar", self.verify),
         ]:
             graph.add_node(name, node)
         graph.add_edge(START, "planificar")
         graph.add_edge("planificar", "herramientas")
         graph.add_edge("herramientas", "buscar")
-        graph.add_edge("buscar", "redactar")
-        graph.add_edge("redactar", "verificar")
+        graph.add_edge("buscar", "seleccionar")
+        graph.add_edge("seleccionar", "verificar")
         graph.add_edge("verificar", END)
         self.graph = graph.compile()
 
@@ -137,8 +137,8 @@ class Copilot:
             "trace": state["trace"]
             + [
                 {
-                    "step": "Redactar",
-                    "detail": "Selección de evidencia literal de las fuentes recuperadas",
+                    "step": "Seleccionar",
+                    "detail": "El modelo elige citas literales de las fuentes recuperadas",
                 }
             ],
         }
