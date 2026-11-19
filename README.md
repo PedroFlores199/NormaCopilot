@@ -13,7 +13,7 @@
 | Buscar | Recuperación híbrida vectorial y texto completo, fusionada y reordenada. |
 | Abstenerse | Si no queda evidencia contrastable, la respuesta indica que no lo sabe. |
 | Calcular | Herramienta de calendario con días naturales/laborables y festivos explícitos. |
-| Medir | 50 preguntas de referencia, 3 configuraciones y trazas locales de Langfuse. |
+| Medir | 82 preguntas de referencia (ajuste, prueba y fuera del corpus), 4 configuraciones y trazas locales de Langfuse. |
 
 **Stack:** Python 3.12 · FastAPI · LangGraph · PostgreSQL/pgvector · Ollama o API compatible · Langfuse · Docker.
 
@@ -63,15 +63,16 @@ El corpus incluye el Estatuto de los Trabajadores, Prevención de Riesgos Labora
 
 ## Resultados medidos
 
-50 preguntas redactadas con artículo de referencia del Estatuto. Modelo `qwen3:4b`, conjunto y resultado completos incluidos.
+Medición del 15-11-2026 con 50 preguntas sobre los artículos 1 a 50 del Estatuto y `qwen3:4b`; conjunto y resultado completos incluidos.
 
 | Configuración | Artículo recuperado @6 | Citas literales válidas | Respuesta con artículo esperado |
 | --- | ---: | ---: | ---: |
 | Híbrida | 90 % | 97,4 % | 84 % |
 | Con re-ranking | 94 % | 98,8 % | 92 % |
-| Con verificador | 94 % | 100 % | 92 % |
 
-El 100 % significa que las citas publicadas coinciden con el pasaje recuperado. **No demuestra una interpretación jurídica perfecta.** Una de las 50 consultas quedó sin evidencia válida tras la verificación. No se ha presentado una comprobación literal como evaluación semántica RAGAS. [Informe y metodología](evaluation/REPORT.md).
+El verificador no es una configuración más: quita las citas que no puede contrastar, así que tras él las citas válidas son el 100 % por definición. Su efecto medido fue **1 cita descartada de 86 y 1 abstención en 50 preguntas**. Una cita válida no demuestra una interpretación jurídica correcta, y esto no es una evaluación semántica tipo RAGAS.
+
+**Estas cifras son anteriores a los arreglos del troceado, de la búsqueda léxica y del verificador, y hay que volver a medirlas.** La evaluación ya incluye las líneas base de solo vectores y solo texto completo, exige también la norma en los aciertos, guarda las citas, y añade 22 preguntas de la LPRL y la LGSS y 10 fuera del corpus como conjunto de prueba que no se ha usado para ajustar. [Informe y metodología](evaluation/REPORT.md).
 
 16 pruebas verifican vigencia temporal, rechazo de citas inventadas, patrones de DNI/NIE/teléfono/correo, calendario, y búsqueda/reemplazo contra PostgreSQL real. `uv run pytest`; con base de datos disponible: `RUN_INTEGRATION=1 uv run pytest`. La CI incluye PostgreSQL/pgvector y construye la imagen. La consulta de vacaciones se ha probado contra el modelo local y devuelve el artículo 38.
 
