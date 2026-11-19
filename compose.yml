@@ -28,7 +28,7 @@ services:
       API_BASE: ${API_BASE:-https://api.openai.com/v1}
       API_KEY: ${API_KEY:-}
       API_MODEL: ${API_MODEL:-}
-      WEEKLY_UPDATES: "true"
+      WEEKLY_UPDATES: ${WEEKLY_UPDATES:-false}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
       LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-http://host.docker.internal:3100}

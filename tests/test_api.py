@@ -1,8 +1,10 @@
+from dataclasses import replace
 import json
 from fastapi.testclient import TestClient
 import pytest
 import app.main
 from app.agents import Copilot
+from app.corpus import LAWS, Passage, save_snapshot
 from tests.test_agents import GOOD, SOURCE, FakeModel, FakeRetriever
 
 # Sin «with», TestClient no ejecuta el arranque, que necesita PostgreSQL.
@@ -72,3 +74,31 @@ def test_deadline_tool():
         "holidays": ["2026-11-16"],
     }
     assert client.post("/api/tools/deadline", json=body).json()["date"] == "2026-11-18"
+
+
+async def test_weekly_update_only_reembeds_laws_whose_text_changed(
+    tmp_path, monkeypatch
+):
+    def passages(law, text):
+        return [
+            Passage(f"{law}:a1:0:0", law, law, "a1", "T", "2025", "x", text, "u", text)
+        ]
+
+    save_snapshot(tmp_path, [p for law in LAWS for p in passages(law, "texto")])
+    changed = next(iter(LAWS))
+
+    async def download(law, folder):
+        fresh = passages(law, "nuevo" if law == changed else "texto")
+        return [replace(p, fetched="hoy") for p in fresh]
+
+    class Recorder:
+        laws = []
+
+        async def replace_law(self, items):
+            self.laws.append(items[0].law)
+
+    monkeypatch.setattr(app.main.settings, "data_dir", tmp_path)
+    monkeypatch.setattr(app.main, "download_law", download)
+    monkeypatch.setattr(app.main, "retriever", Recorder())
+    assert await app.main.update_corpus() == len(LAWS)
+    assert app.main.retriever.laws == [changed]

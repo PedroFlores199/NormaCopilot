@@ -21,10 +21,21 @@ semaphore = asyncio.Semaphore(settings.max_parallel)
 logger = logging.getLogger("normacopilot")
 
 
+def fingerprint(passages):
+    """Lo que se indexa de cada pasaje; la fecha de descarga no cuenta."""
+    return [(p.id, p.title, p.label, p.effective, p.digest) for p in passages]
+
+
 async def update_corpus():
+    indexed = load_snapshot(settings.data_dir)
     output = []
     for law in LAWS:
         passages = await download_law(law, settings.data_dir / "raw")
+        current = [p for p in indexed if p.law == law]
+        if current and fingerprint(passages) == fingerprint(current):
+            # Mismo texto vigente: no se recalculan los embeddings.
+            output.extend(current)
+            continue
         await retriever.replace_law(passages)
         output.extend(passages)
     save_snapshot(settings.data_dir, output)
