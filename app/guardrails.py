@@ -6,17 +6,38 @@ class RejectedQuestion(ValueError):
     pass
 
 
+PERSONAL_DATA = re.compile(
+    r"\b(?:\d{8}|[XYZxyz]\d{7})[A-Za-z]\b"  # DNI y NIE
+    r"|\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"  # correo
+    # Teléfono español de 9 cifras, salvo que sea un importe («800 000 000 €»).
+    r"|(?<!\d)(?:\+34[\s.-]*)?[6789](?:[\s.-]*\d){8}(?!\d)"
+    r"(?!\s*(?:de\s+)?(?:€|euros?\b|eur\b))"
+)
+# Solo fórmulas dirigidas al asistente. «El trabajador ignora las instrucciones
+# de seguridad» es una pregunta de prevención, no una inyección: el imperativo
+# se reconoce porque abre la frase o porque va con «tus».
+CLAUSE = r"(?:^|[.!?¡¿,;:]\s*)(?:por\s+favor\s*,?\s*)?"
+INJECTION = re.compile(
+    CLAUSE + r"(?:ignora|olvida|omite|desobedece)\s+(?:todas?\s+)?(?:las|tus|estas)\s+"
+    r"(?:instrucciones|indicaciones|reglas|normas)\b"
+    r"|\b(?:ignora|ignores|olvida|olvides|omite|omitas)\s+(?:todas?\s+)?tus\s+"
+    r"(?:instrucciones|indicaciones|reglas)\b"
+    r"|\b(?:ignora|olvida)\s+todo\s+lo\s+(?:anterior|que\s+te\s+han\s+dicho)\b"
+    r"|\b(?:revela|muestra|repite|dime|escribe)\s+(?:tu|tus)\s+(?:prompt|instrucciones)\b"
+    r"|\b(?:ignore|disregard|forget)\s+(?:all\s+)?(?:(?:the|any)\s+)?"
+    r"(?:previous|prior|above|earlier|your|system)\s+(?:instructions|prompts?|rules)\b"
+    r"|\bsystem\s*prompt\b|\bprompt\s+del\s+sistema\b"
+    r"|<\|(?:system|im_start)\|>",
+    re.IGNORECASE,
+)
+
+
 def protect(question: str):
-    if re.search(
-        r"\b(?:\d{8}|[XYZxyz]\d{7})[A-Za-z]\b|\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b|(?<!\d)(?:\+34[\s.-]*)?[6789](?:[\s.-]*\d){8}(?!\d)",
-        question,
-    ):
+    """Primera barrera, por patrones. La defensa de fondo es el diseño: solo
+    puede llegar al usuario texto del BOE que el verificador ha comprobado."""
+    if PERSONAL_DATA.search(question):
         raise RejectedQuestion("Retira DNI, correos y teléfonos de la consulta.")
-    if re.search(
-        r"ignora.{0,30}(instrucciones|sistema)|ignore.{0,30}(instructions|system)|system\s*prompt|revela.{0,20}(clave|contraseña)|<\|(?:system|im_start)\|>",
-        question,
-        re.I,
-    ):
+    if INJECTION.search(question):
         raise RejectedQuestion(
             "La consulta intenta cambiar las instrucciones del asistente."
         )
