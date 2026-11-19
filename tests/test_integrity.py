@@ -4,7 +4,7 @@ import json
 import pytest
 from app.corpus import LAWS, build_snapshot, load_snapshot, parse_law
 from app.guardrails import RejectedQuestion, deadline, protect, verify_claims
-from app.retrieval import lexical_terms, tokens
+from app.retrieval import lexical_terms, supports_iterative_scan, tokens
 
 RAW = b'<response><status><code>200</code></status><data><texto><bloque id="a1" tipo="precepto" titulo="Articulo 1"><version fecha_vigencia="20200101"><p>Este es el texto anterior de un articulo de prueba suficientemente largo.</p></version><version fecha_vigencia="20250101"><p>Este es el texto vigente del articulo de prueba con contenido comprobable.</p></version><version fecha_vigencia="20300101"><p>Este es el texto futuro y no puede seleccionarse como vigente en la fecha de consulta.</p></version></bloque></texto></data></response>'
 
@@ -279,3 +279,9 @@ def test_verified_quote_keeps_its_place_in_the_passage():
     good, _ = verify_claims([{"source_id": "et-38", "quote": quote}], [ARTICLE_38])
     claim = good[0]
     assert claim["context"][claim["start"] : claim["end"]] == quote
+
+
+def test_iterative_hnsw_scan_only_with_pgvector_0_8_or_later():
+    assert not supports_iterative_scan("0.7.4")
+    assert supports_iterative_scan("0.8.0")
+    assert supports_iterative_scan("1.0.1")

@@ -66,17 +66,30 @@ def lexical_terms(text: str) -> list[str]:
     return sorted({w for w in words(text) if len(w) > 2 and fold(w) not in STOPWORDS})
 
 
+def supports_iterative_scan(version: str) -> bool:
+    """pgvector añadió hnsw.iterative_scan en la 0.8.0."""
+    major, minor = (int(part) for part in version.split(".")[:2])
+    return (major, minor) >= (0, 8)
+
+
 class Retriever:
     def __init__(self):
         self.pool = AsyncConnectionPool(
             settings.database_url, open=False, min_size=1, max_size=4
         )
         self.embeddings = Embeddings()
+        self.iterative_scan = False
 
     async def open(self):
         await self.pool.open()
         async with self.pool.connection() as connection:
             await connection.execute("CREATE EXTENSION IF NOT EXISTS vector")
+            row = await (
+                await connection.execute(
+                    "SELECT extversion FROM pg_extension WHERE extname='vector'"
+                )
+            ).fetchone()
+            self.iterative_scan = supports_iterative_scan(row[0])
             await register_vector(connection)
             await connection.execute(
                 "CREATE TABLE IF NOT EXISTS passages (id text PRIMARY KEY, law text NOT NULL, article text NOT NULL, payload jsonb NOT NULL, content text NOT NULL, "
@@ -143,6 +156,13 @@ class Retriever:
                 query = settings.embedding_query_prefix + question
                 vector = (await self.embeddings.embed([query]))[0]
                 await register_vector(connection)
+                if law and self.iterative_scan:
+                    # HNSW filtra después de recorrer el índice: con WHERE law
+                    # puede devolver menos de 30 filas. Con el recorrido
+                    # iterativo sigue buscando hasta completarlas, en orden.
+                    await connection.execute(
+                        "SET LOCAL hnsw.iterative_scan = strict_order"
+                    )
                 condition = " WHERE law=%s" if law else ""
                 params = (vector, law) if law else (vector,)
                 semantic = await (
