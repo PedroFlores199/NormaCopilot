@@ -12,7 +12,11 @@ pytestmark = pytest.mark.skipif(
 
 
 class FixedEmbeddings:
+    def __init__(self):
+        self.texts = []
+
     async def embed(self, texts):
+        self.texts.extend(texts)
         vector = np.zeros(768, dtype=np.float32)
         vector[0] = 1
         return np.stack([vector for _ in texts])
@@ -54,6 +58,11 @@ async def test_real_postgres_hybrid_search_isolates_law_and_prioritizes_terms():
         )
         hits = await retriever.search("vacaciones anuales retribuidas", True, law)
         assert hits[0]["article"] == "vacaciones"
+        # nomic-embed-text: prefijo de documento al indexar y de consulta al buscar.
+        assert retriever.embeddings.texts[0].startswith("search_document: ")
+        assert retriever.embeddings.texts[-1] == (
+            "search_query: vacaciones anuales retribuidas"
+        )
         assert all(h["law"] == law for h in hits)
         await retriever.replace_law(
             [

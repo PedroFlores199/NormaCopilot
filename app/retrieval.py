@@ -79,7 +79,9 @@ class Retriever:
             await connection.execute("CREATE EXTENSION IF NOT EXISTS vector")
             await register_vector(connection)
             await connection.execute(
-                "CREATE TABLE IF NOT EXISTS passages (id text PRIMARY KEY, law text NOT NULL, article text NOT NULL, payload jsonb NOT NULL, content text NOT NULL, embedding vector(768), terms tsvector GENERATED ALWAYS AS (to_tsvector('spanish',content)) STORED)"
+                "CREATE TABLE IF NOT EXISTS passages (id text PRIMARY KEY, law text NOT NULL, article text NOT NULL, payload jsonb NOT NULL, content text NOT NULL, "
+                f"embedding vector({settings.embedding_dimensions}), "
+                "terms tsvector GENERATED ALWAYS AS (to_tsvector('spanish',content)) STORED)"
             )
             await connection.execute(
                 "CREATE INDEX IF NOT EXISTS passages_terms ON passages USING gin(terms)"
@@ -93,8 +95,9 @@ class Retriever:
 
     async def replace_law(self, passages: list[Passage]):
         print(f"Embedding {passages[0].law}: {len(passages)} passages", flush=True)
+        prefix = settings.embedding_document_prefix
         vectors = await self.embeddings.embed(
-            [p.title + " " + p.text for p in passages]
+            [prefix + p.title + " " + p.text for p in passages]
         )
         async with self.pool.connection() as connection:
             await register_vector(connection)
@@ -137,7 +140,8 @@ class Retriever:
         semantic, lexical = [], []
         async with self.pool.connection() as connection:
             if mode != "lexical":
-                vector = (await self.embeddings.embed([question]))[0]
+                query = settings.embedding_query_prefix + question
+                vector = (await self.embeddings.embed([query]))[0]
                 await register_vector(connection)
                 condition = " WHERE law=%s" if law else ""
                 params = (vector, law) if law else (vector,)

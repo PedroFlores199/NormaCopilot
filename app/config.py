@@ -8,6 +8,11 @@ class Settings(BaseSettings):
     ollama_url: str = "http://localhost:11435"
     model: str = "qwen3:4b"
     embedding_model: str = "nomic-embed-text"
+    # nomic-embed-text está entrenado con un prefijo de tarea en cada texto;
+    # para un modelo que no lo use (bge-m3, por ejemplo) se dejan vacíos.
+    embedding_query_prefix: str = "search_query: "
+    embedding_document_prefix: str = "search_document: "
+    embedding_dimensions: int = 768
     llm_provider: str = "ollama"
     api_base: str = "https://api.openai.com/v1"
     api_key: str = ""

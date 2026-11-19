@@ -95,7 +95,7 @@ class LanguageModel:
 class Embeddings:
     async def embed(self, texts: list[str]) -> np.ndarray:
         if not texts:
-            return np.empty((0, 768))
+            return np.empty((0, settings.embedding_dimensions))
         output = []
         async with httpx.AsyncClient(timeout=120) as client:
             for start in range(0, len(texts), 24):
@@ -109,6 +109,9 @@ class Embeddings:
                 response.raise_for_status()
                 output.extend(response.json()["embeddings"])
         matrix = np.array(output, dtype=np.float32)
-        if matrix.shape[1] != 768:
-            raise ValueError("El corpus requiere embeddings de 768 dimensiones")
+        if matrix.shape[1] != settings.embedding_dimensions:
+            raise ValueError(
+                f"Se esperaban embeddings de {settings.embedding_dimensions} "
+                f"dimensiones y el modelo devuelve {matrix.shape[1]}"
+            )
         return matrix / np.maximum(np.linalg.norm(matrix, axis=1, keepdims=True), 1e-12)
