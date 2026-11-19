@@ -1,6 +1,8 @@
 from datetime import date
+from hashlib import sha256
+import json
 import pytest
-from app.corpus import parse_law
+from app.corpus import LAWS, build_snapshot, load_snapshot, parse_law
 from app.guardrails import RejectedQuestion, deadline, protect, verify_claims
 
 RAW = b'<response><status><code>200</code></status><data><texto><bloque id="a1" tipo="precepto" titulo="Articulo 1"><version fecha_vigencia="20200101"><p>Este es el texto anterior de un articulo de prueba suficientemente largo.</p></version><version fecha_vigencia="20250101"><p>Este es el texto vigente del articulo de prueba con contenido comprobable.</p></version><version fecha_vigencia="20300101"><p>Este es el texto futuro y no puede seleccionarse como vigente en la fecha de consulta.</p></version></bloque></texto></data></response>'
@@ -82,6 +84,25 @@ def test_bis_articles_and_dispositions_are_indexed_with_their_label():
         ("dtprimera", "Disposición transitoria primera"),
     ]
     assert passages[0].url.endswith("#a2-2")
+
+
+def test_snapshot_is_rebuilt_from_raw_xml_with_a_cutoff_date(tmp_path):
+    (tmp_path / "raw").mkdir()
+    for law in LAWS:
+        (tmp_path / "raw" / f"{law}.xml").write_bytes(RAW)
+        manifest = {"fetched": "2026-01-02", "sha256": sha256(RAW).hexdigest()}
+        (tmp_path / "raw" / f"{law}.manifest.json").write_text(json.dumps(manifest))
+    build_snapshot(tmp_path, date(2024, 1, 1))
+    passages = load_snapshot(tmp_path)
+    assert len(passages) == len(LAWS)
+    assert all("anterior" in p.text and p.fetched == "2026-01-02" for p in passages)
+    published = json.loads(
+        (tmp_path / "manifests" / "BOE-A-2015-11430.manifest.json").read_text()
+    )
+    assert published["as_of"] == "2024-01-01" and published["passages"] == 1
+    (tmp_path / "raw" / "BOE-A-2015-11430.xml").write_bytes(RAW + b" ")
+    with pytest.raises(ValueError):
+        build_snapshot(tmp_path, date(2024, 1, 1))
 
 
 def test_no_article_is_not_a_successful_ingestion():

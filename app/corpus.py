@@ -111,7 +111,8 @@ async def download_law(law: str, folder: Path) -> list[Passage]:
     if len(raw) > 12_000_000:
         raise ValueError("La respuesta supera el tamaño admitido")
     now = datetime.now(timezone.utc).isoformat()
-    passages = parse_law(raw, law, date.today(), now)
+    as_of = date.today()
+    passages = parse_law(raw, law, as_of, now)
     (folder / (law + ".xml")).write_bytes(raw)
     (folder / (law + ".manifest.json")).write_text(
         json.dumps(
@@ -119,6 +120,7 @@ async def download_law(law: str, folder: Path) -> list[Passage]:
                 "source": url,
                 "fetched": now,
                 "sha256": sha256(raw).hexdigest(),
+                "as_of": as_of.isoformat(),
                 "passages": len(passages),
             },
             indent=2,
@@ -138,3 +140,26 @@ def save_snapshot(folder: Path, passages: list[Passage]):
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps([asdict(p) for p in passages], ensure_ascii=False))
     temporary.replace(path)
+
+
+def build_snapshot(folder: Path, as_of: date) -> list[Passage]:
+    """Reconstruye la captura desde los XML de folder/raw con una fecha de corte.
+
+    Cada XML debe coincidir con el SHA-256 de su manifiesto de descarga; el
+    manifiesto publicado en folder/manifests guarda además la fecha de corte.
+    """
+    passages = []
+    for law in LAWS:
+        raw = (folder / "raw" / f"{law}.xml").read_bytes()
+        manifest = json.loads((folder / "raw" / f"{law}.manifest.json").read_text())
+        if manifest["sha256"] != sha256(raw).hexdigest():
+            raise ValueError(f"{law}.xml no coincide con su manifiesto de descarga")
+        subset = parse_law(raw, law, as_of, manifest["fetched"])
+        manifest.update(as_of=as_of.isoformat(), passages=len(subset))
+        (folder / "manifests").mkdir(parents=True, exist_ok=True)
+        (folder / "manifests" / f"{law}.manifest.json").write_text(
+            json.dumps(manifest, indent=2)
+        )
+        passages.extend(subset)
+    save_snapshot(folder, passages)
+    return passages
