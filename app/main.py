@@ -15,6 +15,8 @@ from .guardrails import RejectedQuestion, deadline, protect
 from .retrieval import Retriever
 
 retriever = Retriever()
+# El grafo se compila una vez y se reutiliza en todas las consultas.
+copilot = Copilot(retriever)
 semaphore = asyncio.Semaphore(settings.max_parallel)
 logger = logging.getLogger("normacopilot")
 
@@ -123,12 +125,11 @@ async def ask(body: Question):
     async def generate():
         async with semaphore:
             try:
-                copilot = Copilot(retriever)
                 async for event in copilot.events(body.question, body.rerank):
                     yield "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
-            except (Exception, asyncio.CancelledError) as error:
-                if isinstance(error, asyncio.CancelledError):
-                    raise
+            except Exception:
+                # CancelledError no hereda de Exception: si el cliente corta, se
+                # propaga sola.
                 logger.exception("Question failed")
                 yield (
                     "data: "
