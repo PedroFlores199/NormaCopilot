@@ -20,6 +20,27 @@ def test_historical_snapshot_uses_older_version():
     )
 
 
+HEADED = """<response><status><code>200</code></status><data><texto>
+<bloque id="a34" titulo="Artículo 34"><version fecha_vigencia="20250101">
+<p class="articulo">Artículo 34. Jornada.</p>
+<p class="parrafo">1. La duración de la jornada de trabajo será la pactada en los convenios colectivos o contratos de trabajo.</p>
+</version></bloque>
+<bloque id="a38" titulo="Artículo 38"><version fecha_vigencia="20250101">
+<p class="articulo">Artículo 38. Vacaciones anuales.</p>
+<p class="parrafo">1. El periodo de vacaciones anuales retribuidas no será inferior a treinta días naturales.</p>
+</version></bloque>
+</texto></data></response>""".encode()
+
+
+def test_heading_is_the_title_and_never_a_passage():
+    passages = parse_law(HEADED, "BOE-A-2015-11430", date(2026, 1, 1), "2026")
+    assert [(p.article, p.title) for p in passages] == [
+        ("a34", "Artículo 34. Jornada."),
+        ("a38", "Artículo 38. Vacaciones anuales."),
+    ]
+    assert all(p.text.startswith("1. ") for p in passages)
+
+
 def test_no_article_is_not_a_successful_ingestion():
     with pytest.raises(ValueError):
         parse_law(

@@ -45,12 +45,16 @@ def parse_law(raw: bytes, law: str, as_of: date, fetched: str) -> list[Passage]:
         if not candidates:
             continue
         effective, _, selected = max(candidates, key=lambda x: (x[0], x[1]))
-        paragraphs = [
-            re.sub(r"\s+", " ", " ".join(p.itertext())).strip()
-            for p in selected.findall("p")
-        ]
-        paragraphs = [p for p in paragraphs if len(p) > 25]
-        title = paragraphs[0] if paragraphs else block.get("titulo", article)
+        title, paragraphs = None, []
+        for element in selected.findall("p"):
+            text = re.sub(r"\s+", " ", " ".join(element.itertext())).strip()
+            if element.get("class") == "articulo":
+                # El BOE marca el encabezado («Artículo 34. Jornada.»): es el
+                # título del artículo, no un pasaje, sea cual sea su longitud.
+                title = title or text
+            elif len(text) > 25:
+                paragraphs.append(text)
+        title = title or block.get("titulo", article)
         for index, paragraph in enumerate(paragraphs):
             for offset in range(0, len(paragraph), 2400):
                 text = paragraph[offset : offset + 2600]
