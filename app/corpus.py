@@ -12,6 +12,8 @@ LAWS = {
     "BOE-A-1995-24292": "Prevención de Riesgos Laborales",
     "BOE-A-2015-11724": "Ley General de la Seguridad Social",
 }
+# Por debajo de esta longitud un párrafo no forma un pasaje propio.
+MIN_PASSAGE = 30
 
 
 @dataclass(frozen=True)
@@ -52,13 +54,17 @@ def parse_law(raw: bytes, law: str, as_of: date, fetched: str) -> list[Passage]:
                 # El BOE marca el encabezado («Artículo 34. Jornada.»): es el
                 # título del artículo, no un pasaje, sea cual sea su longitud.
                 title = title or text
-            elif len(text) > 25:
+            elif paragraphs and len(text) < MIN_PASSAGE:
+                # Un apartado corto de una lista («b) Libre sindicación.») no se
+                # descarta: se une al pasaje anterior, que suele introducirlo.
+                paragraphs[-1] += " " + text
+            elif text:
                 paragraphs.append(text)
         title = title or block.get("titulo", article)
         for index, paragraph in enumerate(paragraphs):
             for offset in range(0, len(paragraph), 2400):
                 text = paragraph[offset : offset + 2600]
-                if len(text) < 30:
+                if len(text) < MIN_PASSAGE:
                     continue
                 key = f"{law}:{article}:{index}:{offset}"
                 output.append(

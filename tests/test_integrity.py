@@ -41,6 +41,25 @@ def test_heading_is_the_title_and_never_a_passage():
     assert all(p.text.startswith("1. ") for p in passages)
 
 
+LIST = """<response><status><code>200</code></status><data><texto>
+<bloque id="a4" titulo="Artículo 4"><version fecha_vigencia="20250101">
+<p class="articulo">Artículo 4. Derechos laborales.</p>
+<p class="parrafo">1. Los trabajadores tienen como derechos básicos los de:</p>
+<p class="parrafo">a) Trabajo y libre elección de profesión u oficio.</p>
+<p class="parrafo">b) Libre sindicación.</p>
+<p class="parrafo">e) Huelga.</p>
+</version></bloque>
+</texto></data></response>""".encode()
+
+
+def test_short_list_items_join_the_previous_passage():
+    passages = parse_law(LIST, "BOE-A-2015-11430", date(2026, 1, 1), "2026")
+    assert [p.text for p in passages] == [
+        "1. Los trabajadores tienen como derechos básicos los de:",
+        "a) Trabajo y libre elección de profesión u oficio. b) Libre sindicación. e) Huelga.",
+    ]
+
+
 def test_no_article_is_not_a_successful_ingestion():
     with pytest.raises(ValueError):
         parse_law(
