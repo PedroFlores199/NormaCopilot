@@ -316,6 +316,15 @@ a:focus-visible {
   line-height: 1.75;
   white-space: pre-wrap;
 }
+.claim blockquote:has(mark) {
+  color: #66746b;
+}
+.claim mark {
+  background: #e1eee3;
+  color: #26322b;
+  border-radius: 3px;
+  padding: 1px 2px;
+}
 .claim a {
   font-size: 13px;
 }

@@ -69,6 +69,21 @@ function sourceCard(source) {
   card.append(a);
   return card;
 }
+// La cita se muestra dentro de su párrafo, resaltada, para que se vea lo que
+// la rodea. Se construye con nodos de texto, nunca con HTML.
+function quoteInContext(claim) {
+  const block = make("blockquote");
+  if (claim.context === undefined) {
+    block.textContent = claim.text;
+    return block;
+  }
+  block.append(
+    claim.context.slice(0, claim.start),
+    make("mark", claim.context.slice(claim.start, claim.end)),
+    claim.context.slice(claim.end),
+  );
+  return block;
+}
 function renderAnswer(answer) {
   $("#result").classList.remove("hidden");
   $("#result-status").textContent =
@@ -87,7 +102,7 @@ function renderAnswer(answer) {
     link.href = claim.url;
     link.target = "_blank";
     link.rel = "noopener";
-    article.append(make("blockquote", claim.text), link);
+    article.append(quoteInContext(claim), link);
     $("#claims").append(article);
   }
   const grouped = new Map();
