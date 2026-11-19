@@ -19,7 +19,13 @@ from app.guardrails import verify_claims
 from app.retrieval import Retriever
 
 SCHEMA = 2
-CONFIGURATIONS = {"hybrid": {"rerank": False}, "rerank": {"rerank": True}}
+# Líneas base de una sola vía, la híbrida y la híbrida con reordenación.
+CONFIGURATIONS = {
+    "vector": {"mode": "vector", "rerank": False},
+    "lexical": {"mode": "lexical", "rerank": False},
+    "hybrid": {"mode": "hybrid", "rerank": False},
+    "rerank": {"mode": "hybrid", "rerank": True},
+}
 
 
 def matches(item: dict, citation: dict) -> bool:

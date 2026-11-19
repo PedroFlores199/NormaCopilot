@@ -123,30 +123,43 @@ class Retriever:
             row = await (await c.execute("SELECT count(*) FROM passages")).fetchone()
             return row[0]
 
-    async def search(self, question: str, rerank: bool = True, law: str | None = None):
-        vector = (await self.embeddings.embed([question]))[0]
+    async def search(
+        self,
+        question: str,
+        rerank: bool = True,
+        law: str | None = None,
+        mode: str = "hybrid",
+    ):
+        """Pasajes para la pregunta. mode="vector" o "lexical" usa una sola vía
+        (líneas base de la evaluación); "hybrid" fusiona las dos con RRF."""
+        if mode not in ("hybrid", "vector", "lexical"):
+            raise ValueError("Modo de búsqueda desconocido")
+        semantic, lexical = [], []
         async with self.pool.connection() as connection:
-            await register_vector(connection)
-            keywords = " OR ".join(lexical_terms(question)) or question
-            condition = " WHERE law=%s" if law else ""
-            params = (vector, law) if law else (vector,)
-            semantic = await (
-                await connection.execute(
-                    "SELECT payload,1-(embedding <=> %s) AS score FROM passages"
-                    + condition
-                    + " ORDER BY embedding <=> %s LIMIT 30",
-                    params + (vector,),
-                )
-            ).fetchall()
-            clause = " AND law=%s" if law else ""
-            lexical = await (
-                await connection.execute(
-                    "SELECT payload,ts_rank_cd(terms,websearch_to_tsquery('spanish',%s)) AS score FROM passages WHERE terms @@ websearch_to_tsquery('spanish',%s)"
-                    + clause
-                    + " ORDER BY score DESC LIMIT 30",
-                    (keywords, keywords) + ((law,) if law else ()),
-                )
-            ).fetchall()
+            if mode != "lexical":
+                vector = (await self.embeddings.embed([question]))[0]
+                await register_vector(connection)
+                condition = " WHERE law=%s" if law else ""
+                params = (vector, law) if law else (vector,)
+                semantic = await (
+                    await connection.execute(
+                        "SELECT payload,1-(embedding <=> %s) AS score FROM passages"
+                        + condition
+                        + " ORDER BY embedding <=> %s LIMIT 30",
+                        params + (vector,),
+                    )
+                ).fetchall()
+            if mode != "vector":
+                keywords = " OR ".join(lexical_terms(question)) or question
+                clause = " AND law=%s" if law else ""
+                lexical = await (
+                    await connection.execute(
+                        "SELECT payload,ts_rank_cd(terms,websearch_to_tsquery('spanish',%s)) AS score FROM passages WHERE terms @@ websearch_to_tsquery('spanish',%s)"
+                        + clause
+                        + " ORDER BY score DESC LIMIT 30",
+                        (keywords, keywords) + ((law,) if law else ()),
+                    )
+                ).fetchall()
         scores, passages = {}, {}
         for result, weight in [(semantic, 1.0), (lexical, 1.3)]:
             for rank, (p, _) in enumerate(result):

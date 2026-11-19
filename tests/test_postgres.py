@@ -71,6 +71,49 @@ async def test_real_postgres_hybrid_search_isolates_law_and_prioritizes_terms():
         await retriever.pool.close()
 
 
+class TopicEmbeddings:
+    """Un eje por tema: «descanso» y «vacaciones» caen en el mismo."""
+
+    async def embed(self, texts):
+        vectors = np.zeros((len(texts), 768), dtype=np.float32)
+        for row, text in enumerate(texts):
+            rest = any(w in text.lower() for w in ("vacaciones", "descanso"))
+            vectors[row, 0 if rest else 1] = 1
+        return vectors
+
+
+@pytest.mark.asyncio
+async def test_each_search_mode_uses_only_its_own_retrieval():
+    retriever = Retriever()
+    retriever.embeddings = TopicEmbeddings()
+    await retriever.open()
+    law = "test-" + uuid4().hex
+    now = datetime.now(timezone.utc).isoformat()
+    texts = {
+        "vacaciones": "Las vacaciones anuales comprenden treinta días naturales.",
+        "jornada": "La jornada ordinaria tiene una duración máxima de cuarenta horas.",
+    }
+    passages = [
+        Passage(f"{law}:{k}", law, "Prueba", k, k, "20260101", now, v, "https://x", "t")
+        for k, v in texts.items()
+    ]
+    try:
+        await retriever.replace_law(passages)
+        # Sin palabras en común: solo la vía vectorial lo encuentra.
+        question = "¿Cuánto descanso pagado me corresponde?"
+        vector = await retriever.search(question, False, law, "vector")
+        assert vector[0]["article"] == "vacaciones"
+        assert await retriever.search(question, False, law, "lexical") == []
+        lexical = await retriever.search("jornada ordinaria", False, law, "lexical")
+        assert [h["article"] for h in lexical] == ["jornada"]
+        with pytest.raises(ValueError):
+            await retriever.search(question, False, law, "bm25")
+    finally:
+        async with retriever.pool.connection() as connection:
+            await connection.execute("DELETE FROM passages WHERE law=%s", (law,))
+        await retriever.pool.close()
+
+
 @pytest.mark.asyncio
 async def test_lexical_terms_match_the_spanish_index_of_the_content():
     retriever = Retriever()

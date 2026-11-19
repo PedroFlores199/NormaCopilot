@@ -19,6 +19,7 @@ class State(TypedDict, total=False):
     draft: dict
     answer: dict
     rerank: bool
+    mode: str
     verify: bool
     usage: list
     trace: list
@@ -95,7 +96,10 @@ class Copilot:
 
     async def retrieve(self, state):
         sources = await self.retriever.search(
-            state["query"], state.get("rerank", True), state.get("law")
+            state["query"],
+            state.get("rerank", True),
+            state.get("law"),
+            state.get("mode", "hybrid"),
         )
         return {
             "sources": sources,
