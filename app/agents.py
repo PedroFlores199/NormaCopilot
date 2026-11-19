@@ -1,28 +1,29 @@
 from hashlib import sha256
 import json
+import operator
 import time
-from typing import TypedDict
+from typing import Annotated, TypedDict
 from uuid import uuid4
 from langgraph.graph import END, START, StateGraph
-from .guardrails import protect, verify_claims
+from .guardrails import deadline, protect, verify_claims
 from .models import LanguageModel
-from .schemas import Plan, Draft
 from .observability import observation
-from .guardrails import deadline
+from .schemas import Draft, Plan
 
 
 class State(TypedDict, total=False):
     question: str
     query: str
     law: str | None
+    widened: bool
     sources: list
     draft: dict
     answer: dict
     rerank: bool
     mode: str
-    verify: bool
-    usage: list
-    trace: list
+    # Cada nodo devuelve solo sus elementos; LangGraph los va acumulando.
+    usage: Annotated[list, operator.add]
+    trace: Annotated[list, operator.add]
     tool_result: dict
 
 
@@ -37,15 +38,48 @@ class Copilot:
             ("buscar", self.retrieve),
             ("seleccionar", self.write),
             ("verificar", self.verify),
+            ("ampliar", self.widen),
         ]:
             graph.add_node(name, node)
         graph.add_edge(START, "planificar")
         graph.add_edge("planificar", "herramientas")
         graph.add_edge("herramientas", "buscar")
-        graph.add_edge("buscar", "seleccionar")
+        # Sin pasajes no hay nada que seleccionar: se ahorra la llamada al modelo.
+        graph.add_conditional_edges(
+            "buscar",
+            lambda state: "seleccionar" if state["sources"] else "verificar",
+            ["seleccionar", "verificar"],
+        )
         graph.add_edge("seleccionar", "verificar")
-        graph.add_edge("verificar", END)
+        graph.add_conditional_edges("verificar", self.after_verify, ["ampliar", END])
+        graph.add_edge("ampliar", "buscar")
         self.graph = graph.compile()
+
+    @staticmethod
+    def after_verify(state):
+        """El planificador, un modelo pequeño, puede elegir mal la norma, y el
+        filtro por norma es estricto. Si con él no queda ninguna cita, se repite
+        la búsqueda una vez sin filtro."""
+        if (
+            state["answer"]["status"] == "insufficient"
+            and state.get("law")
+            and not state.get("widened")
+        ):
+            return "ampliar"
+        return END
+
+    async def widen(self, state):
+        return {
+            "law": None,
+            "widened": True,
+            "draft": {},
+            "trace": [
+                {
+                    "step": "Ampliar búsqueda",
+                    "detail": "Sin citas con el filtro de norma; se busca en todo el corpus",
+                }
+            ],
+        }
 
     async def plan(self, state):
         question = protect(state["question"])
@@ -82,8 +116,7 @@ class Copilot:
                 )
                 return {
                     "tool_result": result,
-                    "trace": state["trace"]
-                    + [
+                    "trace": [
                         {
                             "step": "Calcular plazo",
                             "detail": "Calendario determinista; no presupone reglas legales",
@@ -103,8 +136,7 @@ class Copilot:
         )
         return {
             "sources": sources,
-            "trace": state["trace"]
-            + [
+            "trace": [
                 {
                     "step": "Buscar",
                     "detail": f"{len(sources)} pasajes; búsqueda vectorial y texto completo",
@@ -133,9 +165,8 @@ class Copilot:
         draft = Draft.model_validate(draft).model_dump()
         return {
             "draft": draft,
-            "usage": state["usage"] + [usage],
-            "trace": state["trace"]
-            + [
+            "usage": [usage],
+            "trace": [
                 {
                     "step": "Seleccionar",
                     "detail": "El modelo elige citas literales de las fuentes recuperadas",
@@ -144,11 +175,16 @@ class Copilot:
         }
 
     async def verify(self, state):
-        claims = state["draft"].get("claims", [])
+        draft = state.get("draft") or {}
+        claims = draft.get("claims", [])
         if not isinstance(claims, list):
             claims = []
         verified, rejected = verify_claims(claims, state["sources"])
-        insufficient = not verified or bool(state["draft"].get("insufficient"))
+        insufficient = not verified or bool(draft.get("insufficient"))
+        step = {
+            "step": "Verificar",
+            "detail": f"{len(verified)} citas contrastadas; {len(rejected)} descartadas",
+        }
         result = {
             "status": "insufficient" if insufficient else "grounded",
             "message": "No lo sé con las fuentes recuperadas. Consulta la norma completa o concreta la pregunta."
@@ -157,18 +193,12 @@ class Copilot:
             "claims": [] if insufficient else verified,
             "rejected_claims": len(rejected),
             "sources": state["sources"],
-            "usage": state["usage"],
-            "trace": state["trace"]
-            + [
-                {
-                    "step": "Verificar",
-                    "detail": f"{len(verified)} citas contrastadas; {len(rejected)} descartadas",
-                }
-            ],
+            "usage": state.get("usage", []),
+            "trace": state.get("trace", []) + [step],
             "tool_result": state.get("tool_result", {}),
             "scope": "Evidencia documental orientativa. No determina la solución de un caso particular.",
         }
-        return {"answer": result}
+        return {"answer": result, "trace": [step]}
 
     async def events(self, question, rerank=True):
         identifier, started = str(uuid4()), time.perf_counter()
@@ -178,7 +208,7 @@ class Copilot:
             metadata={"question_hash": sha256(question.encode()).hexdigest()},
         ) as span:
             async for update in self.graph.astream(
-                {"question": question, "rerank": rerank, "verify": True},
+                {"question": question, "rerank": rerank},
                 stream_mode="updates",
             ):
                 for name, value in update.items():

@@ -42,7 +42,10 @@ flowchart LR
   Plan --> Buscar[Búsqueda híbrida / re-ranking]
   PG --> Buscar
   Buscar --> Seleccionar[Seleccionar citas]
+  Buscar -- sin pasajes --> Verificar
   Seleccionar --> Verificar[Contrastar citas literales y completas]
+  Verificar -- sin citas con filtro de norma --> Ampliar[Repetir sin filtro]
+  Ampliar --> Buscar
   Verificar --> SSE[Streaming / respuesta y fuentes]
   Plan --> LF[Langfuse / latencia y tokens]
   Seleccionar --> LF
