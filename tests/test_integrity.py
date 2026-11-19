@@ -194,3 +194,69 @@ def test_lexical_terms_reach_postgres_as_written():
         "años",
         "jubilación",
     ]
+
+
+ARTICLE_38 = {
+    "id": "et-38",
+    "law": "BOE-A-2015-11430",
+    "title": "Artículo 38. Vacaciones anuales.",
+    "text": "1. El periodo de vacaciones anuales retribuidas, no sustituible por "
+    "compensación económica, será el pactado en convenio colectivo o contrato "
+    "individual. En ningún caso la duración será inferior a treinta días naturales.",
+    "law_name": "ET",
+    "article": "a38",
+    "url": "https://www.boe.es/",
+    "effective": "20200101",
+    "fetched": "now",
+}
+
+
+def quote_status(quote, source=ARTICLE_38):
+    good, bad = verify_claims([{"source_id": source["id"], "quote": quote}], [source])
+    return "ok" if good else bad[0]["reason"]
+
+
+def test_a_trimmed_quote_that_inverts_the_meaning_is_rejected():
+    full = "En ningún caso la duración será inferior a treinta días naturales."
+    assert quote_status(full) == "ok"
+    assert quote_status(full.removeprefix("En ningún caso ")) == (
+        "recortada a mitad de frase"
+    )
+
+
+def test_quotes_must_end_at_a_sentence_boundary():
+    cut = "En ningún caso la duración será inferior a treinta días"
+    assert quote_status(cut) == "recortada a mitad de frase"
+    clause = "1. El periodo de vacaciones anuales retribuidas, no sustituible"
+    assert quote_status(clause) == "recortada a mitad de frase"
+    # Sin el punto final sigue siendo la frase entera.
+    whole = "En ningún caso la duración será inferior a treinta días naturales"
+    assert quote_status(whole) == "ok"
+
+
+def test_the_heading_alone_is_not_evidence():
+    heading = {**ARTICLE_38, "text": ARTICLE_38["title"]}
+    assert quote_status(ARTICLE_38["title"], heading) == "es el título del precepto"
+
+
+def test_list_items_and_abbreviations():
+    source = {
+        **ARTICLE_38,
+        "text": "a) Trabajo y libre elección de profesión u oficio. b) Libre "
+        "sindicación y negociación colectiva. c) Las empresas de trabajo temporal "
+        "se rigen por el art. 16 de la Ley 14/1994 y por sus normas de desarrollo.",
+    }
+    assert quote_status("Libre sindicación y negociación colectiva.", source) == "ok"
+    # «art.» no cierra la frase: ni se puede acabar ni empezar ahí.
+    before = "c) Las empresas de trabajo temporal se rigen por el art."
+    after = "16 de la Ley 14/1994 y por sus normas de desarrollo."
+    assert quote_status(before, source) == "recortada a mitad de frase"
+    assert quote_status(after, source) == "recortada a mitad de frase"
+    assert quote_status(before + " " + after, source) == "ok"
+
+
+def test_verified_quote_keeps_its_place_in_the_passage():
+    quote = "En ningún caso la duración será inferior a treinta días naturales."
+    good, _ = verify_claims([{"source_id": "et-38", "quote": quote}], [ARTICLE_38])
+    claim = good[0]
+    assert claim["context"][claim["start"] : claim["end"]] == quote
