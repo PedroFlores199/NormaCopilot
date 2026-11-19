@@ -1,6 +1,7 @@
 from evaluation.run import matches, score, summarize
 
 ITEM = {"id": 1, "expected_law": "BOE-A-2015-11430", "expected_article": "a38"}
+OUTSIDE = {"id": 2, "split": "prueba", "expected_law": None, "expected_article": None}
 SOURCE = {
     "id": "et-38",
     "law": "BOE-A-2015-11430",
@@ -34,8 +35,17 @@ def test_summary_reports_the_verifier_effect_instead_of_a_perfect_score():
     trimmed = {"source_id": "et-38", "quote": SOURCE["text"][15:]}
     variant = {"sources": [SOURCE], "draft": {"claims": [trimmed]}}
     rows = [score(ITEM, "rerank", variant, 2.0)]
-    summary = summarize(rows)[0]
+    summary = summarize(rows)["ajuste"][0]
     assert summary["exact_citation_precision"] == 0
     assert summary["verifier_discarded_citations"] == 1
     assert summary["verifier_caused_abstentions"] == 1
     assert summary["reference_article_hit_rate"] == 0
+
+
+def test_out_of_corpus_questions_are_scored_by_abstention():
+    variant = {"sources": [SOURCE], "draft": {"claims": [], "insufficient": True}}
+    summary = summarize([score(OUTSIDE, "rerank", variant, 1.0)])
+    outside = summary["fuera_del_corpus"][0]
+    assert outside["abstention_rate"] == 1
+    assert outside["retrieval_recall_at_6"] is None
+    assert summary["ajuste"] == [] and summary["prueba"] == []

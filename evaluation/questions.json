@@ -1,6 +1,7 @@
 [
   {
     "id": 1,
+    "split": "ajuste",
     "question": "¿A qué personas se aplica el Estatuto de los Trabajadores?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a1",
@@ -9,6 +10,7 @@
   },
   {
     "id": 2,
+    "split": "ajuste",
     "question": "¿Qué relaciones laborales tienen carácter especial?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a2",
@@ -17,6 +19,7 @@
   },
   {
     "id": 3,
+    "split": "ajuste",
     "question": "¿Qué fuentes regulan los derechos y obligaciones laborales?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a3",
@@ -25,6 +28,7 @@
   },
   {
     "id": 4,
+    "split": "ajuste",
     "question": "¿Cuáles son los derechos básicos de los trabajadores?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a4",
@@ -33,6 +37,7 @@
   },
   {
     "id": 5,
+    "split": "ajuste",
     "question": "¿Qué deberes básicos tiene el trabajador?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a5",
@@ -41,6 +46,7 @@
   },
   {
     "id": 6,
+    "split": "ajuste",
     "question": "¿Pueden trabajar los menores de dieciséis años?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a6",
@@ -49,6 +55,7 @@
   },
   {
     "id": 7,
+    "split": "ajuste",
     "question": "¿Quién tiene capacidad para contratar un trabajo?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a7",
@@ -57,6 +64,7 @@
   },
   {
     "id": 8,
+    "split": "ajuste",
     "question": "¿Cuándo debe formalizarse por escrito un contrato de trabajo?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a8",
@@ -65,6 +73,7 @@
   },
   {
     "id": 9,
+    "split": "ajuste",
     "question": "¿Qué ocurre si un contrato de trabajo resulta nulo?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a9",
@@ -73,6 +82,7 @@
   },
   {
     "id": 10,
+    "split": "ajuste",
     "question": "¿Cómo funciona el contrato de trabajo en grupo?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a10",
@@ -81,6 +91,7 @@
   },
   {
     "id": 11,
+    "split": "ajuste",
     "question": "¿Qué requisitos tiene el contrato para obtener práctica profesional?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a11",
@@ -89,6 +100,7 @@
   },
   {
     "id": 12,
+    "split": "ajuste",
     "question": "¿Qué debe indicar un contrato a tiempo parcial sobre la jornada?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a12",
@@ -97,6 +109,7 @@
   },
   {
     "id": 13,
+    "split": "ajuste",
     "question": "¿Qué norma regula el trabajo a distancia?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a13",
@@ -105,6 +118,7 @@
   },
   {
     "id": 14,
+    "split": "ajuste",
     "question": "¿Qué reglas se aplican al periodo de prueba?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a14",
@@ -113,6 +127,7 @@
   },
   {
     "id": 15,
+    "split": "ajuste",
     "question": "¿Cuándo puede celebrarse un contrato de duración determinada?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a15",
@@ -121,6 +136,7 @@
   },
   {
     "id": 16,
+    "split": "ajuste",
     "question": "¿En qué casos se utiliza el contrato fijo discontinuo?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a16",
@@ -129,6 +145,7 @@
   },
   {
     "id": 17,
+    "split": "ajuste",
     "question": "¿Cómo protege el Estatuto frente a la discriminación laboral?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a17",
@@ -137,6 +154,7 @@
   },
   {
     "id": 18,
+    "split": "ajuste",
     "question": "¿Cuándo pueden hacerse registros en la taquilla del trabajador?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a18",
@@ -145,6 +163,7 @@
   },
   {
     "id": 19,
+    "split": "ajuste",
     "question": "¿Qué derecho tiene el trabajador a la seguridad y salud laboral?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a19",
@@ -153,6 +172,7 @@
   },
   {
     "id": 20,
+    "split": "ajuste",
     "question": "¿Qué facultades de dirección y control tiene el empresario?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a20",
@@ -161,6 +181,7 @@
   },
   {
     "id": 21,
+    "split": "ajuste",
     "question": "¿Qué límites tiene el pacto de no competencia después del contrato?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a21",
@@ -169,6 +190,7 @@
   },
   {
     "id": 22,
+    "split": "ajuste",
     "question": "¿Cómo se establece el sistema de clasificación profesional?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a22",
@@ -177,6 +199,7 @@
   },
   {
     "id": 23,
+    "split": "ajuste",
     "question": "¿Qué derechos de formación profesional tiene el trabajador?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a23",
@@ -185,6 +208,7 @@
   },
   {
     "id": 24,
+    "split": "ajuste",
     "question": "¿Cómo se regulan los ascensos en la empresa?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a24",
@@ -193,6 +217,7 @@
   },
   {
     "id": 25,
+    "split": "ajuste",
     "question": "¿Cómo se determina la promoción económica del trabajador?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a25",
@@ -201,6 +226,7 @@
   },
   {
     "id": 26,
+    "split": "ajuste",
     "question": "¿Qué conceptos forman parte del salario?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a26",
@@ -209,6 +235,7 @@
   },
   {
     "id": 27,
+    "split": "ajuste",
     "question": "¿Cómo se fija el salario mínimo interprofesional?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a27",
@@ -217,6 +244,7 @@
   },
   {
     "id": 28,
+    "split": "ajuste",
     "question": "¿Cómo se garantiza la igualdad de remuneración por razón de sexo?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a28",
@@ -225,6 +253,7 @@
   },
   {
     "id": 29,
+    "split": "ajuste",
     "question": "¿Qué reglas se aplican al pago y liquidación del salario?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a29",
@@ -233,6 +262,7 @@
   },
   {
     "id": 30,
+    "split": "ajuste",
     "question": "¿Se conserva el salario si la empresa no da trabajo por causa imputable a ella?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a30",
@@ -241,6 +271,7 @@
   },
   {
     "id": 31,
+    "split": "ajuste",
     "question": "¿Cuántas gratificaciones extraordinarias reconoce el Estatuto?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a31",
@@ -249,6 +280,7 @@
   },
   {
     "id": 32,
+    "split": "ajuste",
     "question": "¿Qué garantías tiene el crédito salarial?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a32",
@@ -257,6 +289,7 @@
   },
   {
     "id": 33,
+    "split": "ajuste",
     "question": "¿Qué función tiene el Fondo de Garantía Salarial?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a33",
@@ -265,6 +298,7 @@
   },
   {
     "id": 34,
+    "split": "ajuste",
     "question": "¿Cuál es la duración máxima de la jornada ordinaria?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a34",
@@ -273,6 +307,7 @@
   },
   {
     "id": 35,
+    "split": "ajuste",
     "question": "¿Qué límite anual tienen las horas extraordinarias?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a35",
@@ -281,6 +316,7 @@
   },
   {
     "id": 36,
+    "split": "ajuste",
     "question": "¿Qué se considera trabajo nocturno?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a36",
@@ -289,6 +325,7 @@
   },
   {
     "id": 37,
+    "split": "ajuste",
     "question": "¿Qué permiso corresponde por matrimonio o registro de pareja?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a37",
@@ -297,6 +334,7 @@
   },
   {
     "id": 38,
+    "split": "ajuste",
     "question": "¿Cuántos días de vacaciones anuales reconoce el Estatuto?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a38",
@@ -305,6 +343,7 @@
   },
   {
     "id": 39,
+    "split": "ajuste",
     "question": "¿Qué límites tiene la movilidad funcional del trabajador?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a39",
@@ -313,6 +352,7 @@
   },
   {
     "id": 40,
+    "split": "ajuste",
     "question": "¿Qué derechos tiene el trabajador ante un traslado que exige cambiar de residencia?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a40",
@@ -321,6 +361,7 @@
   },
   {
     "id": 41,
+    "split": "ajuste",
     "question": "¿Qué cambios se consideran modificaciones sustanciales de condiciones de trabajo?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a41",
@@ -329,6 +370,7 @@
   },
   {
     "id": 42,
+    "split": "ajuste",
     "question": "¿Qué responsabilidad tiene la empresa principal al subcontratar obras y servicios?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a42",
@@ -337,6 +379,7 @@
   },
   {
     "id": 43,
+    "split": "ajuste",
     "question": "¿Qué consecuencias tiene la cesión ilegal de trabajadores?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a43",
@@ -345,6 +388,7 @@
   },
   {
     "id": 44,
+    "split": "ajuste",
     "question": "¿Qué ocurre con los contratos cuando cambia el titular de la empresa?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a44",
@@ -353,6 +397,7 @@
   },
   {
     "id": 45,
+    "split": "ajuste",
     "question": "¿Cuáles son las causas de suspensión del contrato de trabajo?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a45",
@@ -361,6 +406,7 @@
   },
   {
     "id": 46,
+    "split": "ajuste",
     "question": "¿Qué requisitos tiene la excedencia voluntaria?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a46",
@@ -369,6 +415,7 @@
   },
   {
     "id": 47,
+    "split": "ajuste",
     "question": "¿Qué circunstancias permiten suspender temporalmente contratos por causas económicas?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a47",
@@ -377,6 +424,7 @@
   },
   {
     "id": 48,
+    "split": "ajuste",
     "question": "¿Qué reglas se aplican a la suspensión del contrato con reserva de puesto?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a48",
@@ -385,6 +433,7 @@
   },
   {
     "id": 49,
+    "split": "ajuste",
     "question": "¿Cuáles son las causas de extinción del contrato de trabajo?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a49",
@@ -393,10 +442,299 @@
   },
   {
     "id": 50,
+    "split": "ajuste",
     "question": "¿Cuándo puede el trabajador solicitar la extinción indemnizada del contrato?",
     "expected_law": "BOE-A-2015-11430",
     "expected_article": "a50",
     "reference_passage": "1. Serán causas justas para que el trabajador pueda solicitar la extinción del contrato:",
     "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a50"
+  },
+  {
+    "id": 51,
+    "split": "prueba",
+    "question": "¿Me puede descontar la empresa del sueldo lo que cuestan las medidas de seguridad?",
+    "expected_law": "BOE-A-1995-24292",
+    "expected_article": "a14",
+    "reference_passage": "5. El coste de las medidas relativas a la seguridad y la salud en el trabajo no deberá recaer en modo alguno sobre los trabajadores.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a14"
+  },
+  {
+    "id": 52,
+    "split": "prueba",
+    "question": "¿Quién tiene que darme el casco, los guantes y las demás protecciones?",
+    "expected_law": "BOE-A-1995-24292",
+    "expected_article": "a17",
+    "reference_passage": "2. El empresario deberá proporcionar a sus trabajadores equipos de protección individual adecuados para el desempeño de sus funciones y velar por el uso efectivo de los mismos cuando, por la naturaleza de los trabajos realizados, sean necesarios.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a17"
+  },
+  {
+    "id": 53,
+    "split": "prueba",
+    "question": "¿El curso de prevención me lo tienen que dar dentro de mi horario?",
+    "expected_law": "BOE-A-1995-24292",
+    "expected_article": "a19",
+    "reference_passage": "2. La formación a que se refiere el apartado anterior deberá impartirse, siempre que sea posible, dentro de la jornada de trabajo o, en su defecto, en otras horas pero con el descuento en aquélla del tiempo invertido en la misma. La formación se podrá impartir por la empresa mediante medios propios o concertándola con servicios ajenos, y su coste no recaerá en ningún caso sobre los trabajadores.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a19"
+  },
+  {
+    "id": 54,
+    "split": "prueba",
+    "question": "¿Qué tiene que tener previsto la empresa por si hay un incendio o hay que evacuar?",
+    "expected_law": "BOE-A-1995-24292",
+    "expected_article": "a20",
+    "reference_passage": "El empresario, teniendo en cuenta el tamaño y la actividad de la empresa, así como la posible presencia de personas ajenas a la misma, deberá analizar las posibles situaciones de emergencia y adoptar las medidas necesarias en materia de primeros auxilios, lucha contra incendios y evacuación de los trabajadores, designando para ello al personal encargado de poner en práctica estas medidas y comprobando periódicamente, en su caso, su correcto funcionamiento. El citado personal deberá poseer la formación necesaria, ser suficiente en número y disponer del material adecuado, en función de las circunstancias antes señaladas.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a20"
+  },
+  {
+    "id": 55,
+    "split": "prueba",
+    "question": "Si veo un peligro grave e inmediato en la obra, ¿puedo parar y marcharme?",
+    "expected_law": "BOE-A-1995-24292",
+    "expected_article": "a21",
+    "reference_passage": "b) Adoptar las medidas y dar las instrucciones necesarias para que, en caso de peligro grave, inminente e inevitable, los trabajadores puedan interrumpir su actividad y, si fuera necesario, abandonar de inmediato el lugar de trabajo. En este supuesto no podrá exigirse a los trabajadores que reanuden su actividad mientras persista el peligro, salvo excepción debidamente justificada por razones de seguridad y determinada reglamentariamente.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a21"
+  },
+  {
+    "id": 56,
+    "split": "prueba",
+    "question": "¿Estoy obligado a pasar el reconocimiento médico que organiza la empresa?",
+    "expected_law": "BOE-A-1995-24292",
+    "expected_article": "a22",
+    "reference_passage": "Esta vigilancia sólo podrá llevarse a cabo cuando el trabajador preste su consentimiento. De este carácter voluntario sólo se exceptuarán, previo informe de los representantes de los trabajadores, los supuestos en los que la realización de los reconocimientos sea imprescindible para evaluar los efectos de las condiciones de trabajo sobre la salud de los trabajadores o para verificar si el estado de salud del trabajador puede constituir un peligro para el mismo, para los demás trabajadores o para otras personas relacionadas con la empresa o cuando así esté establecido en una disposición legal en relación con la protección de riesgos específicos y actividades de especial peligrosidad.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a22"
+  },
+  {
+    "id": 57,
+    "split": "prueba",
+    "question": "Estoy embarazada y mi puesto tiene riesgos para el bebé, ¿me tienen que cambiar de puesto?",
+    "expected_law": "BOE-A-1995-24292",
+    "expected_article": "a26",
+    "reference_passage": "2. Cuando la adaptación de las condiciones o del tiempo de trabajo no resultase posible o, a pesar de tal adaptación, las condiciones de un puesto de trabajo pudieran influir negativamente en la salud de la trabajadora embarazada o del feto, y así lo certifiquen los Servicios Médicos del Instituto Nacional de la Seguridad Social o de las Mutuas, en función de la Entidad con la que la empresa tenga concertada la cobertura de los riesgos profesionales, con el informe del médico del Servicio Nacional de Salud que asista facultativamente a la trabajadora, ésta deberá desempeñar un puesto de trabajo o función diferente y compatible con su estado. El empresario deberá determinar, previa consulta con los representantes de los trabajadores, la relación de los puestos de trabajo exentos de riesgos a estos efectos.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a26"
+  },
+  {
+    "id": 58,
+    "split": "prueba",
+    "question": "Me ha contratado una ETT, ¿tengo la misma protección en seguridad que la plantilla fija?",
+    "expected_law": "BOE-A-1995-24292",
+    "expected_article": "a28",
+    "reference_passage": "1. Los trabajadores con relaciones de trabajo temporales o de duración determinada, así como los contratados por empresas de trabajo temporal, deberán disfrutar del mismo nivel de protección en materia de seguridad y salud que los restantes trabajadores de la empresa en la que prestan sus servicios.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a28"
+  },
+  {
+    "id": 59,
+    "split": "prueba",
+    "question": "Como empleado, ¿qué tengo que hacer yo para cumplir con la prevención en mi trabajo?",
+    "expected_law": "BOE-A-1995-24292",
+    "expected_article": "a29",
+    "reference_passage": "1. Corresponde a cada trabajador velar, según sus posibilidades y mediante el cumplimiento de las medidas de prevención que en cada caso sean adoptadas, por su propia seguridad y salud en el trabajo y por la de aquellas otras personas a las que pueda afectar su actividad profesional, a causa de sus actos y omisiones en el trabajo, de conformidad con su formación y las instrucciones del empresario.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a29"
+  },
+  {
+    "id": 60,
+    "split": "prueba",
+    "question": "En una empresa de 120 personas, ¿cuántos delegados de prevención corresponden?",
+    "expected_law": "BOE-A-1995-24292",
+    "expected_article": "a35",
+    "reference_passage": "De 101 a 500 trabajadores: 3 Delegados de Prevención.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a35"
+  },
+  {
+    "id": 61,
+    "split": "prueba",
+    "question": "¿A partir de qué tamaño de plantilla es obligatorio el órgano paritario de prevención?",
+    "expected_law": "BOE-A-1995-24292",
+    "expected_article": "a38",
+    "reference_passage": "2. Se constituirá un Comité de Seguridad y Salud en todas las empresas o centros de trabajo que cuenten con 50 o más trabajadores.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a38"
+  },
+  {
+    "id": 62,
+    "split": "prueba",
+    "question": "Si me caigo de camino al trabajo, ¿cuenta como accidente laboral?",
+    "expected_law": "BOE-A-2015-11724",
+    "expected_article": "a156",
+    "reference_passage": "a) Los que sufra el trabajador al ir o al volver del lugar de trabajo.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a156"
+  },
+  {
+    "id": 63,
+    "split": "prueba",
+    "question": "¿Cuánto tiempo como máximo puedo estar de baja por enfermedad?",
+    "expected_law": "BOE-A-2015-11724",
+    "expected_article": "a169",
+    "reference_passage": "a) Las debidas a enfermedad común o profesional y a accidente, sea o no de trabajo, mientras el trabajador reciba asistencia sanitaria de la Seguridad Social y esté impedido para el trabajo, con una duración máxima de trescientos sesenta y cinco días, prorrogables por otros ciento ochenta días cuando se presuma que durante ellos puede el trabajador ser dado de alta médica por curación.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a169"
+  },
+  {
+    "id": 64,
+    "split": "prueba",
+    "question": "¿Qué cobro mientras estoy de baja médica?",
+    "expected_law": "BOE-A-2015-11724",
+    "expected_article": "a171",
+    "reference_passage": "La prestación económica en las diversas situaciones constitutivas de incapacidad temporal consistirá en un subsidio equivalente a un tanto por ciento sobre la base reguladora, que se fijará y se hará efectivo en los términos establecidos en esta ley y en sus normas de desarrollo.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a171"
+  },
+  {
+    "id": 65,
+    "split": "prueba",
+    "question": "Durante el permiso por el nacimiento de mi hija, ¿cuánto me paga la Seguridad Social?",
+    "expected_law": "BOE-A-2015-11724",
+    "expected_article": "a179",
+    "reference_passage": "1. La prestación económica por nacimiento y cuidado de menor consistirá en un subsidio equivalente al 100 por ciento de la base reguladora correspondiente. A tales efectos, con carácter general, la base reguladora será la base de cotización por contingencias comunes del mes inmediatamente anterior al mes previo al del hecho causante, dividida entre el número de días a que dicha cotización se refiera.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a179"
+  },
+  {
+    "id": 66,
+    "split": "prueba",
+    "question": "¿Qué tipos de incapacidad permanente hay?",
+    "expected_law": "BOE-A-2015-11724",
+    "expected_article": "a194",
+    "reference_passage": "1. La incapacidad permanente, cualquiera que sea su causa determinante, se clasificará, en función del porcentaje de reducción de la capacidad de trabajo del interesado, valorado de acuerdo con la lista de enfermedades que se apruebe reglamentariamente en los siguientes grados:",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a194"
+  },
+  {
+    "id": 67,
+    "split": "prueba",
+    "question": "¿Con cuántos años y cuánto tiempo cotizado me puedo jubilar?",
+    "expected_law": "BOE-A-2015-11724",
+    "expected_article": "a205",
+    "reference_passage": "a) Haber cumplido sesenta y siete años de edad, o sesenta y cinco años cuando se acrediten treinta y ocho años y seis meses de cotización, sin que se tenga en cuenta la parte proporcional correspondiente a las pagas extraordinarias.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a205"
+  },
+  {
+    "id": 68,
+    "split": "prueba",
+    "question": "Si me despiden con 63 años, ¿puedo adelantar la jubilación?",
+    "expected_law": "BOE-A-2015-11724",
+    "expected_article": "a207",
+    "reference_passage": "1. El acceso a la jubilación anticipada derivada del cese en el trabajo por causa no imputable a la libre voluntad del trabajador exigirá los siguientes requisitos:",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a207"
+  },
+  {
+    "id": 69,
+    "split": "prueba",
+    "question": "Mi pareja de hecho ha fallecido, ¿me queda pensión de viudedad?",
+    "expected_law": "BOE-A-2015-11724",
+    "expected_article": "a221",
+    "reference_passage": "1. También tendrán derecho a la pensión de viudedad, con carácter vitalicio, salvo que se produzca alguna de las causas de extinción que legal o reglamentariamente se establezcan, quienes cumpliendo los requisitos establecidos en el artículo 219, se encuentren unidos al causante en el momento de su fallecimiento como pareja de hecho.",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a221"
+  },
+  {
+    "id": 70,
+    "split": "prueba",
+    "question": "¿Hasta qué edad cobran los hijos una pensión cuando muere su padre?",
+    "expected_law": "BOE-A-2015-11724",
+    "expected_article": "a224",
+    "reference_passage": "1. Tendrán derecho a la pensión de orfandad, en régimen de igualdad, cada uno de los hijos e hijas del causante o de la causante fallecida, cualquiera que sea la naturaleza de su filiación, siempre que, en el momento de la muerte, sean menores de veintiún años o estén incapacitados para el trabajo y que el causante se encontrase en alta o situación asimilada a la de alta, o fuera pensionista en los términos del artículo 217.1.c).",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a224"
+  },
+  {
+    "id": 71,
+    "split": "prueba",
+    "question": "¿Qué necesito para poder cobrar el paro?",
+    "expected_law": "BOE-A-2015-11724",
+    "expected_article": "a266",
+    "reference_passage": "Para tener derecho a las prestaciones por desempleo las personas comprendidas en el artículo 264 deberán reunir los requisitos siguientes:",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a266"
+  },
+  {
+    "id": 72,
+    "split": "prueba",
+    "question": "¿De qué depende cuánto tiempo cobro el paro?",
+    "expected_law": "BOE-A-2015-11724",
+    "expected_article": "a269",
+    "reference_passage": "1. La duración de la prestación por desempleo estará en función de los períodos de ocupación cotizada en los seis años anteriores a la situación legal de desempleo o al momento en que cesó la obligación de cotizar, con arreglo a la siguiente escala:",
+    "reference_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a269"
+  },
+  {
+    "id": 73,
+    "split": "prueba",
+    "question": "¿Cómo se calcula el IVA de una factura?",
+    "expected_law": null,
+    "expected_article": null,
+    "reference_passage": null,
+    "reference_url": null
+  },
+  {
+    "id": 74,
+    "split": "prueba",
+    "question": "¿Qué plazo hay para presentar la declaración de la renta?",
+    "expected_law": null,
+    "expected_article": null,
+    "reference_passage": null,
+    "reference_url": null
+  },
+  {
+    "id": 75,
+    "split": "prueba",
+    "question": "¿Cuánto cuesta renovar el pasaporte?",
+    "expected_law": null,
+    "expected_article": null,
+    "reference_passage": null,
+    "reference_url": null
+  },
+  {
+    "id": 76,
+    "split": "prueba",
+    "question": "¿Qué requisitos tiene un contrato de alquiler de vivienda?",
+    "expected_law": null,
+    "expected_article": null,
+    "reference_passage": null,
+    "reference_url": null
+  },
+  {
+    "id": 77,
+    "split": "prueba",
+    "question": "¿Cómo se tramita un divorcio de mutuo acuerdo?",
+    "expected_law": null,
+    "expected_article": null,
+    "reference_passage": null,
+    "reference_url": null
+  },
+  {
+    "id": 78,
+    "split": "prueba",
+    "question": "¿Cuál es el límite de velocidad en una autovía?",
+    "expected_law": null,
+    "expected_article": null,
+    "reference_passage": null,
+    "reference_url": null
+  },
+  {
+    "id": 79,
+    "split": "prueba",
+    "question": "¿Cuántos días tengo para devolver algo que compré por internet?",
+    "expected_law": null,
+    "expected_article": null,
+    "reference_passage": null,
+    "reference_url": null
+  },
+  {
+    "id": 80,
+    "split": "prueba",
+    "question": "¿Cuánto se paga en el impuesto de sucesiones?",
+    "expected_law": null,
+    "expected_article": null,
+    "reference_passage": null,
+    "reference_url": null
+  },
+  {
+    "id": 81,
+    "split": "prueba",
+    "question": "¿Cómo se registra una marca comercial?",
+    "expected_law": null,
+    "expected_article": null,
+    "reference_passage": null,
+    "reference_url": null
+  },
+  {
+    "id": 82,
+    "split": "prueba",
+    "question": "¿Qué hace falta para sacarse el carné de conducir?",
+    "expected_law": null,
+    "expected_article": null,
+    "reference_passage": null,
+    "reference_url": null
   }
 ]

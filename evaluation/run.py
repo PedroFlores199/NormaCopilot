@@ -18,7 +18,7 @@ from app.config import settings
 from app.guardrails import verify_claims
 from app.retrieval import Retriever
 
-SCHEMA = 2
+SCHEMA = 3
 # Líneas base de una sola vía, la híbrida y la híbrida con reordenación.
 CONFIGURATIONS = {
     "vector": {"mode": "vector", "rerank": False},
@@ -40,15 +40,24 @@ def score(item: dict, configuration: str, variant: dict, seconds: float) -> dict
     claims = variant["draft"].get("claims", [])
     valid, rejected = verify_claims(claims, variant["sources"])
     model_abstained = bool(variant["draft"].get("insufficient")) or not claims
+    # Las preguntas fuera del corpus no tienen artículo esperado: en ellas lo
+    # correcto es abstenerse.
+    in_corpus = item["expected_article"] is not None
     return {
         "question_id": item["id"],
+        "split": item.get("split", "ajuste"),
+        "in_corpus": in_corpus,
         "configuration": configuration,
-        "retrieval_recall_at_6": int(any(matches(item, p) for p in variant["sources"])),
+        "retrieval_recall_at_6": int(any(matches(item, p) for p in variant["sources"]))
+        if in_corpus
+        else None,
         "raw_claims": len(claims),
         "valid_citations": len(valid),
         "invalid_citations": len(rejected),
         # Lo que ve el usuario: solo cuentan las citas que pasan el verificador.
-        "answer_hits_reference": int(any(matches(item, c) for c in valid)),
+        "answer_hits_reference": int(any(matches(item, c) for c in valid))
+        if in_corpus
+        else None,
         "model_abstained": model_abstained,
         "abstained": model_abstained or not valid,
         "seconds": round(seconds, 3),
@@ -60,7 +69,12 @@ def score(item: dict, configuration: str, variant: dict, seconds: float) -> dict
     }
 
 
-def summarize(rows: list[dict]) -> list[dict]:
+def rate(group: list[dict], key: str) -> float | None:
+    values = [r[key] for r in group if r[key] is not None]
+    return round(sum(values) / len(values), 4) if values else None
+
+
+def summarize_group(rows: list[dict]) -> list[dict]:
     output = []
     for name in CONFIGURATIONS:
         group = [r for r in rows if r["configuration"] == name]
@@ -71,21 +85,15 @@ def summarize(rows: list[dict]) -> list[dict]:
             {
                 "configuration": name,
                 "questions": len(group),
-                "retrieval_recall_at_6": round(
-                    sum(r["retrieval_recall_at_6"] for r in group) / len(group), 4
-                ),
+                "retrieval_recall_at_6": rate(group, "retrieval_recall_at_6"),
                 # Precisión literal de lo que propone el modelo, antes de verificar.
                 "exact_citation_precision": round(
                     sum(r["valid_citations"] for r in group) / claims, 4
                 )
                 if claims
                 else None,
-                "reference_article_hit_rate": round(
-                    sum(r["answer_hits_reference"] for r in group) / len(group), 4
-                ),
-                "abstention_rate": round(
-                    sum(r["abstained"] for r in group) / len(group), 4
-                ),
+                "reference_article_hit_rate": rate(group, "answer_hits_reference"),
+                "abstention_rate": rate(group, "abstained"),
                 # Efecto del verificador: citas que descarta y abstenciones que
                 # provoca. Tras verificar, la precisión literal es 1 por definición.
                 "verifier_discarded_citations": sum(
@@ -98,6 +106,21 @@ def summarize(rows: list[dict]) -> list[dict]:
             }
         )
     return output
+
+
+def summarize(rows: list[dict]) -> dict:
+    """Por separado: las preguntas con las que se ajustaron los pesos, las que
+    se escribieron después y no se han usado para ajustar, y las de fuera del
+    corpus, en las que el acierto es abstenerse."""
+    groups = {
+        "ajuste": lambda r: r["in_corpus"] and r["split"] == "ajuste",
+        "prueba": lambda r: r["in_corpus"] and r["split"] == "prueba",
+        "fuera_del_corpus": lambda r: not r["in_corpus"],
+    }
+    return {
+        name: summarize_group([r for r in rows if keep(r)])
+        for name, keep in groups.items()
+    }
 
 
 async def run(output_path: Path, questions_path: Path):
