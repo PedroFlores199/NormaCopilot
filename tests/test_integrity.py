@@ -184,6 +184,7 @@ def test_unverifiable_citation_is_rejected():
 def test_exact_quote_is_required_even_when_source_exists():
     source = {
         "id": "1",
+        "law": "BOE-A-2015-11430",
         "text": "El periodo de vacaciones anuales retribuidas no sera inferior a treinta dias naturales.",
         "law_name": "ET",
         "article": "a38",

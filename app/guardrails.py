@@ -150,6 +150,7 @@ def verify_claims(claims: list[dict], sources: list[dict]):
             {
                 "text": quote,
                 "source_id": source["id"],
+                "law": source["law"],
                 "law_name": source["law_name"],
                 "article": source["article"],
                 "label": source.get("label")

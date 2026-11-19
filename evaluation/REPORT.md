@@ -12,4 +12,4 @@ Las comprobaciones de citas exigen coincidencia literal con el pasaje y una fuen
 
 El verificador descarta evidencia que no puede contrastar. Una cita válida no demuestra que el artículo resuelva todas las circunstancias del caso. No se ha usado un LLM externo como juez ni se han presentado estas medidas como RAGAS.
 
-Repetir: `PYTHONPATH=. python evaluation/run.py`. El fichero `results.json` permite reanudar; para una medición nueva, guarda el resultado anterior fuera de esa ruta.
+Repetir: `PYTHONPATH=. python evaluation/run.py`. Escribe `results.json`, que también permite reanudar una ejecución cortada; con `--output` se elige otro fichero. La medición de esta tabla está en `results-2026-11-15.json`.
