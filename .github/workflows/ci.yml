@@ -27,6 +27,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: { python-version: '3.12' }
       - run: uv sync --frozen --extra test
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
       - run: uv run pytest --junitxml=artifacts/tests.xml
       - run: docker build -t normacopilot:ci .
       - uses: actions/upload-artifact@v4

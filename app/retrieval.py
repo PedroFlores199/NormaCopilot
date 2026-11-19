@@ -130,7 +130,7 @@ class Retriever:
                                 p.title + " " + p.text,
                                 v,
                             )
-                            for p, v in zip(passages, vectors)
+                            for p, v in zip(passages, vectors, strict=True)
                         ],
                     )
 
