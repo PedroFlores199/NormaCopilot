@@ -68,7 +68,7 @@ app.mount(
 
 
 class Question(BaseModel):
-    question: str = Field(min_length=8, max_length=1500)
+    question: str = Field(min_length=8, max_length=settings.max_question_length)
     rerank: bool = True
 
 
