@@ -61,6 +61,9 @@ def verify_claims(claims: list[dict], sources: list[dict]):
                     "source_id": source["id"],
                     "law_name": source["law_name"],
                     "article": source["article"],
+                    "label": source.get("label")
+                    or source.get("title")
+                    or source["article"],
                     "url": source["url"],
                     "effective": source["effective"],
                     "fetched": source["fetched"],

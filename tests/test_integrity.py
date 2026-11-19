@@ -3,7 +3,7 @@ import pytest
 from app.corpus import parse_law
 from app.guardrails import RejectedQuestion, deadline, protect, verify_claims
 
-RAW = b'<response><status><code>200</code></status><data><texto><bloque id="a1" titulo="Articulo 1"><version fecha_vigencia="20200101"><p>Este es el texto anterior de un articulo de prueba suficientemente largo.</p></version><version fecha_vigencia="20250101"><p>Este es el texto vigente del articulo de prueba con contenido comprobable.</p></version><version fecha_vigencia="20300101"><p>Este es el texto futuro y no puede seleccionarse como vigente en la fecha de consulta.</p></version></bloque></texto></data></response>'
+RAW = b'<response><status><code>200</code></status><data><texto><bloque id="a1" tipo="precepto" titulo="Articulo 1"><version fecha_vigencia="20200101"><p>Este es el texto anterior de un articulo de prueba suficientemente largo.</p></version><version fecha_vigencia="20250101"><p>Este es el texto vigente del articulo de prueba con contenido comprobable.</p></version><version fecha_vigencia="20300101"><p>Este es el texto futuro y no puede seleccionarse como vigente en la fecha de consulta.</p></version></bloque></texto></data></response>'
 
 
 def test_chooses_effective_version_and_not_future():
@@ -21,11 +21,11 @@ def test_historical_snapshot_uses_older_version():
 
 
 HEADED = """<response><status><code>200</code></status><data><texto>
-<bloque id="a34" titulo="Artículo 34"><version fecha_vigencia="20250101">
+<bloque id="a34" tipo="precepto" titulo="Artículo 34"><version fecha_vigencia="20250101">
 <p class="articulo">Artículo 34. Jornada.</p>
 <p class="parrafo">1. La duración de la jornada de trabajo será la pactada en los convenios colectivos o contratos de trabajo.</p>
 </version></bloque>
-<bloque id="a38" titulo="Artículo 38"><version fecha_vigencia="20250101">
+<bloque id="a38" tipo="precepto" titulo="Artículo 38"><version fecha_vigencia="20250101">
 <p class="articulo">Artículo 38. Vacaciones anuales.</p>
 <p class="parrafo">1. El periodo de vacaciones anuales retribuidas no será inferior a treinta días naturales.</p>
 </version></bloque>
@@ -42,7 +42,7 @@ def test_heading_is_the_title_and_never_a_passage():
 
 
 LIST = """<response><status><code>200</code></status><data><texto>
-<bloque id="a4" titulo="Artículo 4"><version fecha_vigencia="20250101">
+<bloque id="a4" tipo="precepto" titulo="Artículo 4"><version fecha_vigencia="20250101">
 <p class="articulo">Artículo 4. Derechos laborales.</p>
 <p class="parrafo">1. Los trabajadores tienen como derechos básicos los de:</p>
 <p class="parrafo">a) Trabajo y libre elección de profesión u oficio.</p>
@@ -58,6 +58,30 @@ def test_short_list_items_join_the_previous_passage():
         "1. Los trabajadores tienen como derechos básicos los de:",
         "a) Trabajo y libre elección de profesión u oficio. b) Libre sindicación. e) Huelga.",
     ]
+
+
+PRECEPTS = """<response><status><code>200</code></status><data><texto>
+<bloque id="ti" tipo="encabezado" titulo="TÍTULO I"><version fecha_vigencia="20250101">
+<p class="titulo_tit">De la relación individual de trabajo de las personas trabajadoras</p>
+</version></bloque>
+<bloque id="a2-2" tipo="precepto" titulo="Artículo 20 bis"><version fecha_vigencia="20250101">
+<p class="articulo">Artículo 20 bis. Derechos a la intimidad y a la desconexión.</p>
+<p class="parrafo">Los trabajadores tienen derecho a la intimidad en el uso de los dispositivos digitales.</p>
+</version></bloque>
+<bloque id="dtprimera" tipo="precepto" titulo="Disposición transitoria primera"><version fecha_vigencia="20250101">
+<p class="articulo">Disposición transitoria primera. Contratos vigentes.</p>
+<p class="parrafo">Los contratos celebrados antes de la entrada en vigor se regirán por la normativa anterior.</p>
+</version></bloque>
+</texto></data></response>""".encode()
+
+
+def test_bis_articles_and_dispositions_are_indexed_with_their_label():
+    passages = parse_law(PRECEPTS, "BOE-A-2015-11430", date(2026, 1, 1), "2026")
+    assert [(p.article, p.label) for p in passages] == [
+        ("a2-2", "Artículo 20 bis"),
+        ("dtprimera", "Disposición transitoria primera"),
+    ]
+    assert passages[0].url.endswith("#a2-2")
 
 
 def test_no_article_is_not_a_successful_ingestion():

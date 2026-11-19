@@ -28,6 +28,9 @@ class Passage:
     text: str
     url: str
     digest: str
+    # Nombre del precepto tal como lo da el BOE («Artículo 20 bis»,
+    # «Disposición transitoria cuarta»); el identificador del bloque no basta.
+    label: str = ""
 
 
 def parse_law(raw: bytes, law: str, as_of: date, fetched: str) -> list[Passage]:
@@ -36,9 +39,12 @@ def parse_law(raw: bytes, law: str, as_of: date, fetched: str) -> list[Passage]:
         raise ValueError("El BOE no devolvió un documento válido")
     output = []
     for block in tree.findall(".//bloque"):
-        article = block.get("id", "")
-        if not re.fullmatch(r"a\d+[a-z]*", article):
+        # Un precepto es un artículo (también los «bis» y «ter», cuyo id no
+        # sigue el número) o una disposición adicional, transitoria,
+        # derogatoria o final. Encabezados, preámbulo y firma no lo son.
+        if block.get("tipo") != "precepto":
             continue
+        article = block.get("id", "")
         candidates = []
         for version in block.findall("version"):
             when = version.get("fecha_vigencia") or version.get("fecha_publicacion")
@@ -79,10 +85,11 @@ def parse_law(raw: bytes, law: str, as_of: date, fetched: str) -> list[Passage]:
                         text,
                         f"https://www.boe.es/buscar/act.php?id={law}#{article}",
                         sha256(text.encode()).hexdigest(),
+                        block.get("titulo") or article,
                     )
                 )
     if not output:
-        raise ValueError("La norma no contiene artículos vigentes reconocibles")
+        raise ValueError("La norma no contiene preceptos vigentes reconocibles")
     return output
 
 

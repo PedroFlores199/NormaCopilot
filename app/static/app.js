@@ -83,10 +83,7 @@ function renderAnswer(answer) {
   $("#claims").replaceChildren();
   for (const claim of answer.claims) {
     const article = make("article", undefined, "claim");
-    const link = make(
-      "a",
-      claim.law_name + " · " + claim.article.replace(/^a/, "Artículo ") + " ↗",
-    );
+    const link = make("a", claim.law_name + " · " + claim.label + " ↗");
     link.href = claim.url;
     link.target = "_blank";
     link.rel = "noopener";
