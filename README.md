@@ -85,7 +85,9 @@ El verificador no es una configuración más: quita las citas que no puede contr
 docker compose -f observability/compose.yml up -d
 ```
 
-Langfuse: [localhost:3100](http://localhost:3100), cuenta local `demo@norma.local` / `NormaDemo2026!`. Configura las claves de demostración `pk-lf-norma-local-demo` y `sk-lf-norma-local-demo` en la API. Si esta corre en Docker, usa `LANGFUSE_BASE_URL=http://host.docker.internal:3100`. Se han recibido eventos reales mediante OpenTelemetry. Las trazas guardan huella de la pregunta, tamaño, latencia y tokens; el texto de la consulta no se persiste en las trazas propias. El coste local se registra como cero de facturación de API y no incluye electricidad ni hardware. El proveedor remoto conserva el uso informado y su facturación depende de sus tarifas.
+![Traza de una consulta en Langfuse](docs/langfuse.png)
+
+Langfuse: [localhost:3100](http://localhost:3100), cuenta local `demo@norma.local` / `NormaDemo2026!`. Configura las claves de demostración `pk-lf-norma-local-demo` y `sk-lf-norma-local-demo` en la API. Si esta corre en Docker, usa `LANGFUSE_BASE_URL=http://host.docker.internal:3100`. Se han recibido eventos reales mediante OpenTelemetry. Las trazas guardan el SHA-256 de la pregunta, su tamaño, la latencia y los tokens, pero no el texto. Ese hash no anonimiza: una pregunta corta se puede adivinar probando candidatos. El coste local se registra como cero de facturación de API y no incluye electricidad ni hardware. El proveedor remoto conserva el uso informado y su facturación depende de sus tarifas.
 
 ## Límites del sistema
 
