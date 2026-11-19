@@ -14,6 +14,7 @@ LAWS = {
 }
 # Por debajo de esta longitud un párrafo no forma un pasaje propio.
 MIN_PASSAGE = 30
+MAX_XML_BYTES = 12_000_000
 
 
 @dataclass(frozen=True)
@@ -98,18 +99,21 @@ async def download_law(law: str, folder: Path) -> list[Passage]:
         raise ValueError("Norma no autorizada para la ingesta")
     folder.mkdir(parents=True, exist_ok=True)
     url = f"https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/{law}/texto"
+    headers = {
+        "Accept": "application/xml",
+        "User-Agent": "NormaCopilot/1.0 (portfolio educativo)",
+    }
+    chunks, size = [], 0
     async with httpx.AsyncClient(timeout=60, follow_redirects=True) as client:
-        response = await client.get(
-            url,
-            headers={
-                "Accept": "application/xml",
-                "User-Agent": "NormaCopilot/1.0 (portfolio educativo)",
-            },
-        )
-        response.raise_for_status()
-    raw = response.content
-    if len(raw) > 12_000_000:
-        raise ValueError("La respuesta supera el tamaño admitido")
+        async with client.stream("GET", url, headers=headers) as response:
+            response.raise_for_status()
+            # El límite se comprueba mientras llega, no después de descargarlo.
+            async for chunk in response.aiter_bytes():
+                size += len(chunk)
+                if size > MAX_XML_BYTES:
+                    raise ValueError("La respuesta supera el tamaño admitido")
+                chunks.append(chunk)
+    raw = b"".join(chunks)
     now = datetime.now(timezone.utc).isoformat()
     as_of = date.today()
     passages = parse_law(raw, law, as_of, now)

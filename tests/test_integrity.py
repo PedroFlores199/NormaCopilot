@@ -1,7 +1,9 @@
 from datetime import date
 from hashlib import sha256
 import json
+import httpx
 import pytest
+import app.corpus
 from app.corpus import LAWS, build_snapshot, load_snapshot, parse_law
 from app.guardrails import RejectedQuestion, deadline, protect, verify_claims
 from app.retrieval import lexical_terms, supports_iterative_scan, tokens
@@ -285,3 +287,20 @@ def test_iterative_hnsw_scan_only_with_pgvector_0_8_or_later():
     assert not supports_iterative_scan("0.7.4")
     assert supports_iterative_scan("0.8.0")
     assert supports_iterative_scan("1.0.1")
+
+
+async def test_download_stops_when_the_response_is_too_large(tmp_path, monkeypatch):
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, content=RAW))
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx,
+        "AsyncClient",
+        lambda **options: real_client(transport=transport, **options),
+    )
+    monkeypatch.setattr(app.corpus, "MAX_XML_BYTES", len(RAW) - 1)
+    with pytest.raises(ValueError):
+        await app.corpus.download_law("BOE-A-2015-11430", tmp_path)
+    assert list(tmp_path.iterdir()) == []
+    monkeypatch.setattr(app.corpus, "MAX_XML_BYTES", len(RAW))
+    passages = await app.corpus.download_law("BOE-A-2015-11430", tmp_path)
+    assert len(passages) == 1 and (tmp_path / "BOE-A-2015-11430.xml").exists()
