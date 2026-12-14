@@ -4,4 +4,4 @@ Los textos legales proceden de la Agencia Estatal Boletín Oficial del Estado, A
 
 Fuente: [API del BOE](https://www.boe.es/datosabiertos/api/api.php). La consolidación tiene carácter informativo y carece de valor oficial. Se utiliza para consulta documental; no se atribuyen al BOE las respuestas del modelo.
 
-LangGraph, FastAPI, PostgreSQL, pgvector, Langfuse y Ollama mantienen sus licencias respectivas. `qwen3:4b` y `nomic-embed-text` se descargan desde Ollama; no se incluyen sus pesos en este repositorio. La interfaz usa una paleta verde y blanca, iconos SVG sencillos y la fuente del sistema.
+LangGraph, FastAPI, PostgreSQL, pgvector, Langfuse y Ollama mantienen sus licencias respectivas. `qwen3:4b` y `nomic-embed-text` se descargan desde Ollama; no se incluyen sus pesos en este repositorio. La interfaz usa una paleta violeta y blanca, iconos SVG sencillos y la fuente del sistema.

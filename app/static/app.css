@@ -317,11 +317,11 @@ a:focus-visible {
   white-space: pre-wrap;
 }
 .claim blockquote:has(mark) {
-  color: #66746b;
+  color: #6a6773;
 }
 .claim mark {
-  background: #e1eee3;
-  color: #26322b;
+  background: #e3e1ee;
+  color: #292731;
   border-radius: 3px;
   padding: 1px 2px;
 }
